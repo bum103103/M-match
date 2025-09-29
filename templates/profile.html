@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}내 프로필 - The Marriage Match{% endblock %}
+
+{% block extra_css %}
+<style>
+  .profile-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .profile-card {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(250, 218, 221, 0.2);
+  }
+
+  .profile-section {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(250, 218, 221, 0.2);
+  }
+
+  .category-scores {
+    margin-top: 1.5rem;
+  }
+
+  .category-score {
+    margin-bottom: 1rem;
+  }
+
+  .category-name {
+    color: #444444;
+    margin-bottom: 0.5rem;
+  }
+
+  .score-bar {
+    height: 10px;
+    background-color: #FFE4E1;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .score-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #FADADD 0%, #E6E6FA 100%);
+    border-radius: 5px;
+    transition: width 0.6s ease;
+  }
+
+  .score-value {
+    color: #8B0000;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+  }
+
+  .profile-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: none;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #444444;
+    border: 1px solid #FADADD;
+  }
+
+  .btn-outline:hover {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+  }
+
+  .profile-image-section {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .profile-image {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    font-weight: bold;
+    color: #8B0000;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .profile-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .profile-image-upload {
+    display: none;
+  }
+
+  .profile-image-edit {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    padding: 0.5rem;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .profile-image:hover .profile-image-edit {
+    opacity: 1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+  <h1 style="color:#8B0000;">내 프로필</h1>
+  
+  <div class="profile-card">
+    <div class="profile-image-section">
+      <div class="profile-image">
+        {% if user.profile_image %}
+        <img src="{{ url_for('static', filename=user.profile_image) }}" alt="{{ user.username }} 프로필 이미지" style="width: 100%; height: 100%; object-fit: cover;">
+        <div style="display: none;">
+          Debug: {{ user.profile_image }}
+        </div>
+        {% else %}
+        {{ user.username|first|upper }}
+        {% endif %}
+        <label for="profile_image_upload" class="profile-image-edit">
+          <i class="fa fa-camera"></i> 이미지 변경
+        </label>
+      </div>
+      <form id="profile_image_form" method="POST" action="{{ url_for('update_profile_image') }}" enctype="multipart/form-data" style="display: none;">
+        <input type="file" id="profile_image_upload" name="profile_image" accept="image/*" onchange="this.form.submit()">
+      </form>
+    </div>
+
+    <h2 style="color:#444444;">기본 정보</h2>
+    <p><strong style="color:#444444;">아이디:</strong> {{ user.username }}</p>
+    <p><strong style="color:#444444;">이메일:</strong> {{ user.email }}</p>
+    <p><strong style="color:#444444;">가입일:</strong> {{ user.joined_date }}</p>
+  </div>
+  
+  <div class="profile-section">
+    <h2 style="color:#444444;">설문 결과 요약</h2>
+    <div class="category-scores">
+      {% for category, score in results.items() %}
+      <div class="category-score">
+        <div class="category-name">{{ category }}</div>
+        <div class="score-bar">
+          <div class="score-fill" style="width: {{ score }}%;"></div>
+        </div>
+        <div class="score-value">{{ score }}%</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <div class="profile-actions">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">대시보드로 돌아가기</a>
+    <a href="{{ url_for('survey') }}" class="btn btn-outline">{% if survey_completed %}설문 다시 풀기{% else %}설문 시작하기{% endif %}</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}매칭 상세 정보{% endblock %}
+
+{% block extra_css %}
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(250, 218, 221, 0.2);
+    margin-bottom: 2rem;
+  }
+
+  .card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #FFE4E1;
+  }
+
+  .card-header h3 {
+    color: #8B0000;
+    margin: 0;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .form-label {
+    color: #444444;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #FADADD;
+    border-radius: 8px;
+    background-color: white;
+    color: #444444;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: #8B0000;
+    box-shadow: 0 0 0 0.2rem rgba(139, 0, 0, 0.25);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-success:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table th {
+    color: #8B0000;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid #FFE4E1;
+  }
+
+  .table td {
+    padding: 1rem;
+    color: #444444;
+    border-bottom: 1px solid #FFE4E1;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .alert-success {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: 1px solid #FFE4E1;
+  }
+
+  .alert-danger {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #8B0000;
+    border: 1px solid #FFE4E1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="color:#8B0000;">매칭 상세 정보</h1>
+  
+  <!-- 알림 메시지 -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  
+  <!-- 매칭 정보 -->
+  <div class="card">
+    <div class="card-header">
+      <h3>매칭 정보</h3>
+    </div>
+    <div class="card-body">
+      <table class="table">
+        <tr>
+          <th>매칭 ID</th>
+          <td>{{ match.id }}</td>
+        </tr>
+        <tr>
+          <th>사용자 1</th>
+          <td>{{ match.user1.username }}</td>
+        </tr>
+        <tr>
+          <th>사용자 2</th>
+          <td>{{ match.user2.username }}</td>
+        </tr>
+        <tr>
+          <th>매칭 점수</th>
+          <td>{{ match.match_score }}</td>
+        </tr>
+        <tr>
+          <th>상태</th>
+          <td>{{ match.status }}</td>
+        </tr>
+        <tr>
+          <th>생성일</th>
+          <td>{{ match.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+  
+  <!-- 매칭 상세 분석 -->
+  <div class="card">
+    <div class="card-header">
+      <h3>매칭 상세 분석</h3>
+    </div>
+    <div class="card-body">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>항목</th>
+            <th>사용자 1</th>
+            <th>사용자 2</th>
+            <th>일치도</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for detail in match_details %}
+          <tr>
+            <td>{{ detail.category }}</td>
+            <td>{{ detail.user1_value }}</td>
+            <td>{{ detail.user2_value }}</td>
+            <td>{{ detail.compatibility_score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <!-- 매칭 상태 변경 -->
+  <div class="card">
+    <div class="card-header">
+      <h3>매칭 상태 변경</h3>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{{ url_for('admin_match_detail', match_id=match.id) }}">
+        <div class="mb-3">
+          <label for="status" class="form-label">상태</label>
+          <select class="form-control" id="status" name="status" required>
+            <option value="pending" {% if match.status == 'pending' %}selected{% endif %}>대기중</option>
+            <option value="accepted" {% if match.status == 'accepted' %}selected{% endif %}>수락됨</option>
+            <option value="rejected" {% if match.status == 'rejected' %}selected{% endif %}>거절됨</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">상태 변경</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %} 

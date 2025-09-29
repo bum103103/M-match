@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}중재 시뮬레이션 - The Marriage Match{% endblock %}
+
+{% block extra_css %}
+<style>
+  body {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    min-height: 100vh;
+  }
+
+  .mediation-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+
+  .mediation-header {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    padding: 2rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 20px rgba(250, 218, 221, 0.3);
+  }
+
+  .mediation-header h2 {
+    color: #444444;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+  }
+
+  .mediation-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 10px 20px rgba(250, 218, 221, 0.3);
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    padding: 1.5rem;
+    border-bottom: 1px solid #FADADD;
+  }
+
+  .card-header h5 {
+    color: #444444;
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+
+  .card-body {
+    padding: 2rem;
+  }
+
+  .participant-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .participant {
+    text-align: center;
+    flex: 1;
+  }
+
+  .participant strong {
+    color: #444444;
+    font-size: 1.1rem;
+  }
+
+  .participant-divider {
+    width: 2px;
+    height: 40px;
+    background: #FADADD;
+    margin: 0 2rem;
+  }
+
+  .conversation-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 1rem;
+  }
+
+  .message {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.5rem;
+    border-radius: 15px;
+    position: relative;
+  }
+
+  .message-ai {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    margin-left: 2rem;
+    border-radius: 15px 15px 15px 0;
+  }
+
+  .message-user {
+    background: #f8f9fa;
+    color: #444444;
+    margin-right: 2rem;
+    border-radius: 15px 15px 0 15px;
+  }
+
+  .message strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+
+  .mediation-result {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 10px;
+    color: #444444;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border: none;
+    color: #444444;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: #f8f9fa;
+    border: 1px solid #FADADD;
+    color: #444444;
+  }
+
+  .btn-secondary:hover {
+    background: #FADADD;
+    transform: translateY(-2px);
+  }
+
+  /* 스크롤바 스타일링 */
+  .conversation-container::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .conversation-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
+
+  .conversation-container::-webkit-scrollbar-thumb {
+    background: #FADADD;
+    border-radius: 3px;
+  }
+
+  .conversation-container::-webkit-scrollbar-thumb:hover {
+    background: #E6E6FA;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mediation-container">
+  <div class="mediation-header">
+    <h2><i class="fas fa-balance-scale"></i> 중재 시뮬레이션</h2>
+  </div>
+
+  <div class="mediation-card">
+    <div class="card-header">
+      <h5><i class="fas fa-users"></i> 참여자 정보</h5>
+    </div>
+    <div class="card-body">
+      <div class="participant-info">
+        <div class="participant">
+          <strong>A ({{ user.username }})</strong>
+        </div>
+        <div class="participant-divider"></div>
+        <div class="participant">
+          <strong>B ({{ partner.username }})</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mediation-card">
+    <div class="card-header">
+      <h5><i class="fas fa-comments"></i> AI 시뮬레이션 대화</h5>
+    </div>
+    <div class="card-body">
+      <div class="conversation-container">
+        {% for message in conversation %}
+        <div class="message message-{{ message.sender|lower }}">
+          <strong>{{ message.sender }} ({{ message.name }})</strong>
+          {{ message.content }}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mediation-card">
+    <div class="card-header">
+      <h5><i class="fas fa-lightbulb"></i> AI 중재 결과</h5>
+    </div>
+    <div class="card-body">
+      <div class="mediation-result">{{ mediation }}</div>
+    </div>
+  </div>
+
+  <div class="action-buttons">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+      <i class="fas fa-home"></i> 대시보드로 돌아가기
+    </a>
+    <a href="{{ url_for('chat') }}?partner_id={{ partner.id }}" class="btn btn-primary">
+      <i class="fas fa-comments"></i> 채팅으로 이동
+    </a>
+  </div>
+</div>
+{% endblock %} 

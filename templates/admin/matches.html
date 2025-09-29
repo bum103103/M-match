@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}매칭 관리{% endblock %}
+
+{% block extra_css %}
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .card {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(250, 218, 221, 0.2);
+    margin-bottom: 2rem;
+  }
+
+  .card-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #FFE4E1;
+  }
+
+  .card-header h3 {
+    color: #8B0000;
+    margin: 0;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .form-label {
+    color: #444444;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #FADADD;
+    border-radius: 8px;
+    background-color: white;
+    color: #444444;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: #8B0000;
+    box-shadow: 0 0 0 0.2rem rgba(139, 0, 0, 0.25);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-success:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  .table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table th {
+    color: #8B0000;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid #FFE4E1;
+  }
+
+  .table td {
+    padding: 1rem;
+    color: #444444;
+    border-bottom: 1px solid #FFE4E1;
+  }
+
+  .alert {
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .alert-success {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border: 1px solid #FFE4E1;
+  }
+
+  .alert-danger {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #8B0000;
+    border: 1px solid #FFE4E1;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h1 style="color:#8B0000;">매칭 관리</h1>
+  
+  <!-- 알림 메시지 -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  
+  <!-- 매칭 목록 -->
+  <div class="card">
+    <div class="card-header">
+      <h3>매칭 목록</h3>
+    </div>
+    <div class="card-body">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>사용자 1</th>
+            <th>사용자 2</th>
+            <th>매칭 점수</th>
+            <th>상태</th>
+            <th>작업</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for match in matches %}
+          <tr>
+            <td>{{ match.id }}</td>
+            <td>{{ match.user1.username }}</td>
+            <td>{{ match.user2.username }}</td>
+            <td>{{ match.match_score }}</td>
+            <td>{{ match.status }}</td>
+            <td>
+              <button class="btn btn-success view-match" data-match-id="{{ match.id }}">
+                상세보기
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 자바스크립트 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 매칭 상세보기 버튼 이벤트
+  const viewButtons = document.querySelectorAll('.view-match');
+  viewButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const matchId = this.getAttribute('data-match-id');
+      window.location.href = `/admin/match/${matchId}`;
+    });
+  });
+});
+</script>
+{% endblock %} 

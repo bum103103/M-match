@@ -1,0 +1,760 @@
+{% extends "base.html" %}
+{% block title %}대시보드 - The Marriage Match{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* 대시보드 메인 스타일 */
+  .dashboard-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  /* 사용자 프로필 카드 */
+  .user-profile-card {
+    background: linear-gradient(135deg, #FADADD 0%, #FFE4E1 100%);
+    border-radius: 15px;
+    padding: 2.5rem;
+    color: #444444;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 20px rgba(250, 218, 221, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .user-profile-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40%;
+    height: 100%;
+    /* background: url('/static/img/pattern.svg') no-repeat; */
+    background-size: cover;
+    opacity: 0.1;
+  }
+
+  .user-profile-info {
+    display: flex;
+    align-items: center;
+  }
+
+  .user-avatar {
+    width: 80px;
+    height: 80px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #8B0000;
+    margin-right: 1.5rem;
+    box-shadow: 0 4px 10px rgba(250, 218, 221, 0.4);
+  }
+
+  .user-details h1 {
+    margin: 0;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .user-details p {
+    margin: 0;
+    opacity: 0.9;
+  }
+
+  .profile-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  /* 대시보드 그리드 */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  /* 매칭 섹션 */
+  .dashboard-section {
+    background-color: white;
+    border-radius: 15px;
+    padding: 2.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease;
+  }
+
+  .dashboard-section:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    padding-bottom: 1rem;
+  }
+
+  .section-icon {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  /* 매칭 카드 그리드 */
+  .matches-grid {
+    position: relative;
+    width: 100%;
+    height: 1100px;
+    overflow: hidden;
+  }
+
+  .match-card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    border: 1px solid #FADADD;
+    border-radius: 12px;
+    background-color: white;
+    box-shadow: 0 2px 8px rgba(250, 218, 221, 0.2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .match-card.active {
+    opacity: 1;
+  }
+
+  .nav-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border: none;
+    border-radius: 50%;
+    color: #444444;
+    font-size: 1.25rem;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+
+  .nav-arrow:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-50%) scale(1.1);
+  }
+
+  .nav-arrow.prev {
+    left: 1rem;
+  }
+
+  .nav-arrow.next {
+    right: 1rem;
+  }
+
+  .nav-arrow:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .match-header {
+    padding: 2rem;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-bottom: 1px solid #FADADD;
+    text-align: center;
+  }
+
+  .match-avatar {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(250, 218, 221, 0.3);
+  }
+  
+  .match-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .match-name {
+    text-align: center;
+    font-weight: 600;
+    font-size: 1.25rem;
+    margin-bottom: 0.5rem;
+    color: #444444;
+  }
+
+  .match-info {
+    text-align: center;
+    color: #8B0000;
+    font-size: 0.875rem;
+  }
+
+  .match-body {
+    padding: 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .compatibility {
+    position: relative;
+    margin-bottom: 1.5rem;
+  }
+
+  .compatibility-bar {
+    height: 10px;
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    overflow: hidden;
+    border: 1px solid #FADADD;
+  }
+
+  .compatibility-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s ease;
+    background: linear-gradient(90deg, #FADADD 0%, #E6E6FA 100%);
+  }
+
+  .compatibility-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    color: #444444;
+    margin-bottom: 0.5rem;
+  }
+
+  .match-actions {
+    padding: 1.5rem;
+    background: white;
+    border-top: 1px solid #FADADD;
+  }
+
+  .btn-view-profile, .btn-chat {
+    display: block;
+    width: 100%;
+    padding: 0.75rem;
+    text-align: center;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-bottom: 0.5rem;
+  }
+
+  .btn-view-profile:hover, .btn-chat:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  /* 갈등 예측 섹션 */
+  .conflicts-section {
+    grid-column: 1 / -1;
+  }
+
+  .conflict-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .conflict-card {
+    display: flex;
+    align-items: flex-start;
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+  }
+
+  .conflict-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .conflict-icon {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+
+  .conflict-info {
+    flex: 1;
+  }
+
+  .conflict-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    color: #8B0000;
+  }
+
+  .conflict-info p {
+    margin: 0 0 1rem 0;
+    color: #444444;
+  }
+
+  .btn-simulation {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+  }
+
+  .btn-simulation:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+    transform: translateY(-2px);
+  }
+
+  /* 대시보드 푸터 */
+  .dashboard-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+  }
+
+  .footer-button {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1.5rem;
+    background-color: white;
+    border: 1px solid #FADADD;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #444444;
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+
+  .footer-button:hover {
+    background-color: #FADADD;
+    transform: translateY(-2px);
+  }
+
+  .footer-button i {
+    margin-right: 0.5rem;
+  }
+
+  .notification-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    border-radius: 50%;
+    font-size: 0.75rem;
+    margin-left: 0.5rem;
+  }
+
+  /* 반응형 조정 */
+  @media (max-width: 992px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .conflict-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .user-profile-info {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .user-avatar {
+      margin-right: 0;
+      margin-bottom: 1rem;
+    }
+
+    .profile-actions {
+      flex-direction: column;
+    }
+
+    .matches-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .dashboard-footer {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .footer-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* Plotly 차트 스타일 */
+  .category-chart {
+    background-color: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    box-shadow: 0 2px 8px rgba(250, 218, 221, 0.2);
+    height: 600px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .category-chart h6 {
+    margin-bottom: 1.5rem;
+    font-size: 1.1rem;
+    color: #444444;
+  }
+
+  .category-chart iframe {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* 버튼 스타일 수정 */
+  .btn-light {
+    background-color: #FADADD;
+    color: #444444;
+    border: none;
+  }
+
+  .btn-light:hover {
+    background-color: #E6E6FA;
+    color: #444444;
+  }
+
+  .btn-outline-light {
+    color: #444444;
+    border-color: #FADADD;
+  }
+
+  .btn-outline-light:hover {
+    background-color: #FADADD;
+    color: #444444;
+  }
+
+  .btn-outline-primary {
+    color: #444444;
+    border-color: #FADADD;
+  }
+
+  .btn-outline-primary:hover {
+    background-color: #FADADD;
+    color: #444444;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <!-- 사용자 프로필 카드 -->
+  <div class="user-profile-card">
+    <div class="user-profile-info">
+      <div class="user-avatar">
+        {% if user.profile_image %}
+        <img src="{{ url_for('static', filename=user.profile_image) }}" alt="{{ user.username }} 프로필 이미지" style="width: 100%; height: 100%; object-fit: cover;">
+        {% else %}
+        {{ user.username|first|upper }}
+        {% endif %}
+      </div>
+      <div class="user-details">
+        <h1>안녕하세요, {{ user.username }} 님</h1>
+        <p>당신의 결혼 매칭 여정을 시작해보세요.</p>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <a href="{{ url_for('profile') }}" class="btn btn-light">
+        <i class="fa fa-user"></i> 내 프로필 보기
+      </a>
+      <a href="{{ url_for('survey') }}" class="btn btn-outline-light">
+        <i class="fa fa-list-alt"></i> {% if survey_completed %}설문 다시 풀기{% else %}설문 시작하기{% endif %}
+      </a>
+    </div>
+  </div>
+
+  <!-- 대시보드 그리드 -->
+  <div class="dashboard-grid">
+    <!-- 매칭 섹션 -->
+    <div class="dashboard-section matches-section">
+      <div class="section-header">
+        <div class="section-icon">
+          <i class="fa fa-heart"></i>
+        </div>
+        <h2>추천 매칭 상대 (호환도 기준 Top 5)</h2>
+      </div>
+
+      <div class="matches-grid">
+        <button class="nav-arrow prev" onclick="prevMatch()">
+          <i class="fa fa-chevron-left"></i>
+        </button>
+        <button class="nav-arrow next" onclick="nextMatch()">
+          <i class="fa fa-chevron-right"></i>
+        </button>
+        {% for match in matches %}
+        <div class="match-card {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}">
+          <div class="match-header">
+            <div class="match-avatar">
+              {% if match.profile_image %}
+              <img src="{{ url_for('static', filename=match.profile_image) }}" alt="{{ match.username }} 프로필 이미지" style="width: 100%; height: 100%; object-fit: cover;">
+              {% else %}
+              {{ match.username|first|upper }}
+              {% endif %}
+            </div>
+            <h3 class="match-name">{{ match.username }}</h3>
+          </div>
+
+          <div class="match-body">
+            <div class="compatibility">
+              <div class="compatibility-label">
+                <span>전체 호환성</span>
+                <span>{{ match.compatibility }}%</span>
+              </div>
+              <div class="compatibility-bar">
+                <div class="compatibility-fill"
+                  style="width: {{ match.compatibility }}%; background: linear-gradient(90deg, #FADADD 0%, #E6E6FA 100%);">
+                </div>
+              </div>
+            </div>
+            
+            <!-- 카테고리별 호환성 차트 -->
+            <div class="category-chart">
+              <h6 class="text-muted mb-3">카테고리별 호환성</h6>
+              <div style="margin: 0 auto; width: 280px; height: 280px;">
+                <iframe src="/static/match_radar_{{ match.id }}.html" width="280" height="280" frameborder="0"></iframe>
+              </div>
+            </div>
+          </div>
+
+          <div class="match-actions">
+            <a href="{{ url_for('match_detail', match_id=match.id) }}" class="btn-view-profile">
+              상세 보기
+            </a>
+            <button class="btn-chat" data-partner-id="{{ match.id }}">
+              <i class="fa fa-comments"></i> 채팅하기
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- 제외된 매칭 섹션 -->
+    {% if excluded_matches %}
+    <div class="dashboard-section excluded-matches-section">
+      <div class="section-header">
+        <div class="section-icon" style="background-color: #dc3545;">
+          <i class="fa fa-ban"></i>
+        </div>
+        <h2>필수 조건으로 제외된 매칭</h2>
+      </div>
+
+      <div class="excluded-matches-list">
+        {% for match in excluded_matches %}
+        <div class="excluded-match-card">
+          <div class="match-header">
+            <div class="match-avatar" style="background-color: #dc3545;">
+              {% if match.profile_image %}
+              <img src="{{ url_for('static', filename=match.profile_image) }}" alt="{{ match.username }} 프로필 이미지" style="width: 100%; height: 100%; object-fit: cover;">
+              {% else %}
+              {{ match.username|first|upper }}
+              {% endif %}
+            </div>
+            <h3 class="match-name">{{ match.username }}</h3>
+          </div>
+
+          <div class="exclusion-reason">
+            <p class="text-danger">
+              <i class="fas fa-exclamation-triangle"></i>
+              {{ match.exclusion_reason }}
+            </p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- 갈등 예측 섹션 -->
+  {% if conflicts %}
+  <div class="dashboard-section conflicts-section">
+    <div class="section-header">
+      <div class="section-icon">
+        <i class="fa fa-exclamation-triangle"></i>
+      </div>
+      <h2>AI 잠재적 갈등 예측</h2>
+    </div>
+
+    <div class="conflict-cards">
+      {% for conflict in conflicts %}
+      <div class="conflict-card">
+        <div class="conflict-icon">
+          <i class="fa fa-{{ get_conflict_icon(conflict.area) }}"></i>
+        </div>
+        <div class="conflict-info">
+          <h3>{{ conflict.area }}</h3>
+          <p>{{ conflict.message }}</p>
+          <a href="{{ url_for('ai_simulation', conflict_area=conflict.area) }}" class="btn-simulation">
+            <i class="fa fa-robot"></i> 중재 시뮬레이션
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 대시보드 푸터 -->
+  <div class="dashboard-footer">
+    <a href="{{ url_for('settings') }}" class="footer-button">
+      <i class="fa fa-cog"></i> 설정
+    </a>
+    <a href="{{ url_for('notifications') }}" class="footer-button">
+      <i class="fa fa-bell"></i> 알림함
+      {% if notification_count > 0 %}
+      <span class="notification-badge">{{ notification_count }}</span>
+      {% endif %}
+    </a>
+  </div>
+</div>
+
+<!-- Plotly.js (JS) 방식 -->
+<div class="dashboard-section" style="margin-top: 2rem;">
+  <div class="section-header">
+    <div class="section-icon">
+      <i class="fa fa-chart-pie"></i>
+    </div>
+    <h2>Plotly.js (JS) 레이더 차트</h2>
+  </div>
+  <div style="display: flex; justify-content: center; padding: 2rem;">
+    <div id="test-radar-js" style="width: 400px; height: 400px;"></div>
+  </div>
+</div>
+
+<!-- Plotly HTML iframe 방식 -->
+<div class="dashboard-section">
+  <div class="section-header">
+    <div class="section-icon">
+      <i class="fa fa-chart-pie"></i>
+    </div>
+    <h2>Plotly HTML iframe</h2>
+  </div>
+  <div style="display: flex; justify-content: center; padding: 2rem;">
+    <iframe id="test-radar-iframe" src="/static/test_radar.html" width="400" height="400" frameborder="0"></iframe>
+  </div>
+</div>
+
+<!-- 정적 이미지(Python plotly) 방식 -->
+<div class="dashboard-section">
+  <div class="section-header">
+    <div class="section-icon">
+      <i class="fa fa-chart-pie"></i>
+    </div>
+    <h2>Plotly 정적 이미지(PNG)</h2>
+  </div>
+  <div style="display: flex; justify-content: center; padding: 2rem;">
+    <img src="/static/test_radar.png" alt="레이더 차트 이미지" style="width:400px;height:400px;"/>
+  </div>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script>
+let currentMatchIndex = 0;
+const matchCards = document.querySelectorAll('.match-card');
+const prevButton = document.querySelector('.nav-arrow.prev');
+const nextButton = document.querySelector('.nav-arrow.next');
+
+function updateMatchDisplay() {
+  matchCards.forEach((card, index) => {
+    if (index === currentMatchIndex) {
+      card.classList.add('active');
+      // 현재 활성화된 카드의 partner_id를 저장
+      const partnerId = card.querySelector('.btn-chat').getAttribute('data-partner-id');
+      // 모든 채팅 버튼의 href 업데이트
+      document.querySelectorAll('.btn-chat').forEach(btn => {
+        btn.onclick = function() {
+          window.location.href = "{{ url_for('chat') }}?partner_id=" + partnerId;
+        };
+      });
+    } else {
+      card.classList.remove('active');
+    }
+  });
+  
+  // 버튼 상태 업데이트
+  prevButton.disabled = currentMatchIndex === 0;
+  nextButton.disabled = currentMatchIndex === matchCards.length - 1;
+}
+
+function prevMatch() {
+  if (currentMatchIndex > 0) {
+    currentMatchIndex--;
+    updateMatchDisplay();
+  }
+}
+
+function nextMatch() {
+  if (currentMatchIndex < matchCards.length - 1) {
+    currentMatchIndex++;
+    updateMatchDisplay();
+  }
+}
+
+// 초기 상태 설정
+updateMatchDisplay();
+</script>
+{% endblock %}

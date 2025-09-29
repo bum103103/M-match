@@ -1,0 +1,27 @@
+# 핵심 패키지
+Flask==2.3.3
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.0.5
+SQLAlchemy==2.0.23
+Werkzeug==2.3.7
+Jinja2==3.1.2
+alembic==1.12.1
+plotly==5.18.0
+
+# 데이터베이스 드라이버
+pymysql==1.1.0
+psycopg2-binary==2.9.5
+
+# 환경 설정 관련
+python-dotenv==1.0.0
+
+# 유틸리티
+numpy==1.26.1
+pandas==2.1.2
+requests==2.31.0
+
+# 보안 관련
+bcrypt==4.0.1
+cryptography==41.0.5
+email-validator==2.1.0.post1
+Pillow==10.1.0 

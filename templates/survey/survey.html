@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+{% block title %}설문 - The Marriage Match{% endblock %}
+
+{% block extra_css %}
+<style>
+  .survey-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  .category-selection {
+    background-color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .category-item {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+  }
+
+  .category-item:hover {
+    transform: translateY(-3px);
+    border-color: #FADADD;
+    box-shadow: 0 4px 15px rgba(250, 218, 221, 0.2);
+  }
+
+  .category-item.selected {
+    background-color: #FADADD;
+    border-color: #FADADD;
+    color: #444444;
+  }
+
+  .category-item i {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: #8B0000;
+  }
+
+  .category-item.selected i {
+    color: #444444;
+  }
+
+  .category-item h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 500;
+  }
+
+  .progress-section {
+    margin-bottom: 2rem;
+  }
+
+  .progress {
+    height: 10px;
+    border-radius: 5px;
+    background-color: #e9ecef;
+  }
+
+  .progress-bar {
+    background-color: #FADADD;
+    transition: width 0.6s ease;
+  }
+
+  .question-card {
+    background-color: white;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease;
+  }
+
+  .question-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .question-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .question-icon {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .question-text {
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: #2c3e50;
+    margin: 0;
+  }
+
+  .options-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .option-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    border: 2px solid #e9ecef;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .option-label:hover {
+    border-color: #FADADD;
+    background-color: #FFE4E1;
+  }
+
+  .option-label input[type="radio"] {
+    display: none;
+  }
+
+  .option-label input[type="radio"]:checked + .option-content {
+    background-color: #FADADD;
+    color: #444444;
+    border-color: #FADADD;
+  }
+
+  .option-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .option-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .option-text {
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  .deal-breaker-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e9ecef;
+  }
+
+  .deal-breaker-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .deal-breaker-icon {
+    color: #dc3545;
+    margin-right: 0.5rem;
+  }
+
+  .acceptable-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .acceptable-option {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border: 1px solid #e9ecef;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .acceptable-option:hover {
+    border-color: #8B0000;
+    background-color: #FFE4E1;
+  }
+
+  .acceptable-option input[type="checkbox"] {
+    margin-right: 0.5rem;
+  }
+
+  .reason-input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    margin-top: 1rem;
+  }
+
+  .reason-input:focus {
+    border-color: #8B0000;
+    outline: none;
+    box-shadow: 0 0 0 0.2rem rgba(139, 0, 0, 0.25);
+  }
+
+  .navigation-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2rem;
+  }
+
+  .nav-button {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-prev {
+    background-color: #e9ecef;
+    color: #6c757d;
+  }
+
+  .btn-prev:hover {
+    background-color: #dee2e6;
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+  }
+
+  .btn-next:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+  }
+
+  .btn-submit:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+  }
+
+  .save-status {
+    text-align: center;
+    margin-top: 1rem;
+    color: #6c757d;
+    font-size: 0.875rem;
+  }
+
+  .category-item.completed {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    border-color: #FADADD;
+    color: #444444;
+  }
+
+  .btn-save {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+  }
+
+  .btn-save:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+  }
+
+  .btn-category {
+    background: linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);
+    color: #444444;
+  }
+
+  .btn-category:hover {
+    background: linear-gradient(135deg, #E6E6FA 0%, #FADADD 100%);
+  }
+
+  @media (max-width: 768px) {
+    .options-container {
+      grid-template-columns: 1fr;
+    }
+
+    .option-label {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+
+    .option-content {
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 1rem;
+    }
+
+    .option-value {
+      margin-bottom: 0;
+    }
+
+    .navigation-buttons {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .nav-button {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="survey-container">
+  {% if not selected_category %}
+  <!-- 카테고리 선택 섹션 -->
+  <div class="category-selection">
+    <h2 style="text-align: center; color: #4a6fa5; margin-bottom: 1rem;">카테고리 선택</h2>
+    <p style="text-align: center; color: #6c757d; margin-bottom: 1.5rem;">설문할 카테고리를 선택해주세요.</p>
+    
+    <div class="category-grid">
+      {% for category in categories %}
+      <div class="category-item {% if category in completed_categories %}completed{% endif %}" onclick="selectCategory('{{ category }}')">
+        <i class="fas fa-{{ get_category_icon(category) }}"></i>
+        <h3>{{ category }}</h3>
+        {% if category in completed_categories %}
+        <span class="completed-badge"><i class="fas fa-check"></i> 완료</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% else %}
+  <!-- 설문 섹션 -->
+  <div class="progress-section">
+    <div class="progress">
+      <div class="progress-bar" role="progressbar" style="width: {{ progress }}%" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <p class="text-right mt-2">{{ progress }}% 완료</p>
+  </div>
+
+  <form method="post" id="surveyForm">
+    <input type="hidden" name="selected_category" value="{{ selected_category }}">
+    
+    {% for question in current_questions %}
+    <div class="question-card">
+      <div class="question-header">
+        <div class="question-icon">
+          <i class="fas fa-{{ get_category_icon(question.category) }}"></i>
+        </div>
+        <h3 class="question-text">{{ question.text }}</h3>
+      </div>
+
+      <div class="options-container">
+        {% for value, text in radio_options %}
+        <label class="option-label">
+          <input type="radio" name="q{{ question.id }}" value="{{ value }}" {% if question.id|string in saved_answers and saved_answers[question.id|string] == value|string %}checked{% endif %}>
+          <div class="option-content">
+            <span class="option-value">{{ value }}</span>
+            <span class="option-text">{{ text }}</span>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+
+      <div class="deal-breaker-section">
+        <div class="deal-breaker-header">
+          <i class="fas fa-exclamation-circle deal-breaker-icon"></i>
+          <h4>이 질문이 필수 조건인가요?</h4>
+        </div>
+
+        <div class="form-check mb-3">
+          <input type="checkbox" class="form-check-input" id="deal_breaker_{{ question.id }}" name="deal_breaker_{{ question.id }}" {% if question.id|string in deal_breakers %}checked{% endif %}>
+          <label class="form-check-label" for="deal_breaker_{{ question.id }}">이 질문은 필수 조건입니다</label>
+        </div>
+
+        <div class="acceptable-options">
+          <p class="mb-2">허용 가능한 응답:</p>
+          {% for value, text in radio_options %}
+          <label class="acceptable-option">
+            <input type="checkbox" name="acceptable_{{ question.id }}_{{ value }}" {% if question.id|string in deal_breakers and value|string in deal_breakers[question.id|string].acceptable_answers %}checked{% endif %}>
+            {{ value }} ({{ text }})
+          </label>
+          {% endfor %}
+        </div>
+
+        <input type="text" class="reason-input" name="reason_{{ question.id }}" placeholder="이 조건이 중요한 이유를 설명해주세요" {% if question.id|string in deal_breakers %}value="{{ deal_breakers[question.id|string].reason }}"{% endif %}>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="navigation-buttons">
+      <button type="submit" class="nav-button btn-save" name="action" value="save_and_exit">저장하고 나가기</button>
+      <button type="submit" class="nav-button btn-category" name="action" value="save_and_category">카테고리 선택하기</button>
+    </div>
+  </form>
+  {% endif %}
+</div>
+
+<script>
+function selectCategory(category) {
+  window.location.href = "{{ url_for('survey') }}?category=" + encodeURIComponent(category);
+}
+
+function updateSurveyAnswers() {
+    fetch('/api/survey_responses')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const responses = data.responses;
+                // 모든 라디오 버튼 초기화
+                document.querySelectorAll('input[type=radio]').forEach(input => {
+                    input.checked = false;
+                });
+                // 응답에 따라 체크
+                for (const [qId, answer] of Object.entries(responses)) {
+                    const selector = `input[name="q${qId}"][value="${answer}"]`;
+                    const input = document.querySelector(selector);
+                    if (input) input.checked = true;
+                }
+            }
+        });
+}
+window.addEventListener('DOMContentLoaded', updateSurveyAnswers);
+</script>
+{% endblock %}

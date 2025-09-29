@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+{% block title %}매칭 상세 - {{ match_user.name }} - The Marriage Match{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* 메인 컨테이너 스타일 */
+  .match-detail-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0;
+  }
+  
+  /* 상단 프로필 섹션 */
+  .profiles-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e2e8f0 100%);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  
+  .profile-card {
+    text-align: center;
+    flex: 1;
+  }
+  
+  .profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #4a6fa5;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    margin: 0 auto 1rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  
+  .compatibility-indicator {
+    text-align: center;
+    padding: 0 2rem;
+  }
+  
+  .compatibility-bar-container {
+    width: 200px;
+    height: 30px;
+    background-color: #e9ecef;
+    border-radius: 15px;
+    overflow: hidden;
+    margin: 10px auto;
+  }
+  
+  .compatibility-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4a6fa5 0%, #6b8cae 100%);
+    transition: width 0.5s ease-in-out;
+    position: relative;
+  }
+  
+  .compatibility-score {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  }
+  
+  /* 카테고리 점수 섹션 */
+  .category-section {
+    background-color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  
+  .category-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+  
+  .category-icon {
+    background-color: #4a6fa5;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.25rem;
+  }
+  
+  .category-scores {
+    margin-top: 2rem;
+  }
+  
+  .category-score {
+    margin-bottom: 2rem;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  .category-name {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #2c3e50;
+  }
+  
+  .category-name i {
+    margin-right: 0.75rem;
+    color: #4a6fa5;
+    font-size: 1.2rem;
+  }
+  
+  .score-bar {
+    height: 30px;
+    background-color: #f0f2f5;
+    border-radius: 15px;
+    overflow: hidden;
+    margin: 0.75rem 0;
+  }
+  
+  .score-fill {
+    height: 100%;
+    transition: width 1s ease-in-out;
+    border-radius: 15px;
+  }
+  
+  .score-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95rem;
+    color: #666;
+    margin-top: 0.5rem;
+  }
+  
+  .score-info span:first-child {
+    font-weight: 600;
+    color: #2c3e50;
+  }
+  
+  /* 권장사항 섹션 */
+  .recommendations-section {
+    background-color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  
+  .recommendation-cards {
+    display: flex;
+    overflow-x: auto;
+    padding: 1rem 0;
+    scroll-snap-type: x mandatory;
+    gap: 1.5rem;
+  }
+  
+  .recommendation-card {
+    min-width: 300px;
+    background-color: #f8f9fa;
+    border-left: 5px solid #4a6fa5;
+    border-radius: 8px;
+    padding: 1.5rem;
+    scroll-snap-align: start;
+    transition: transform 0.3s ease;
+  }
+  
+  .recommendation-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  }
+  
+  .recommendation-card h3 {
+    color: #4a6fa5;
+    margin-bottom: 1rem;
+  }
+  
+  /* 갈등 영역 섹션 */
+  .conflicts-section {
+    background-color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  }
+  
+  .conflict-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .conflict-card {
+    border-radius: 10px;
+    background-color: #fff3f3;
+    padding: 1.5rem;
+    border-left: 5px solid #dc3545;
+    transition: transform 0.3s ease;
+  }
+  
+  .conflict-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+  }
+  
+  .conflict-score {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+  }
+  
+  .conflict-card h3 {
+    color: #dc3545;
+    margin-bottom: 0.5rem;
+  }
+  
+  /* 액션 버튼 */
+  .action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+  }
+  
+  .btn-primary {
+    background: linear-gradient(135deg, #4a6fa5 0%, #3a5982 100%);
+    border: none;
+  }
+  
+  .btn-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    border: none;
+  }
+  
+  /* 레이더 차트 컨테이너 */
+  .radar-chart-container {
+    width: 100%;
+    height: 400px;
+    margin: 2rem 0;
+  }
+  
+  /* 반응형 조정 */
+  @media (max-width: 768px) {
+    .profiles-section {
+      flex-direction: column;
+      padding: 1.5rem;
+    }
+    
+    .profile-card {
+      margin-bottom: 1.5rem;
+    }
+    
+    .category-scores {
+      margin-top: 1.5rem;
+    }
+    
+    .conflict-cards {
+      grid-template-columns: 1fr;
+    }
+    
+    .recommendation-cards {
+      padding-bottom: 1rem;
+    }
+    
+    .action-buttons {
+      flex-direction: column;
+    }
+    
+    .btn {
+      width: 100%;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="match-detail-container">
+  <!-- 프로필 및 호환성 점수 섹션 -->
+  <div class="profiles-section">
+    <div class="profile-card">
+      <div class="profile-avatar">
+        {{ user.username|first|upper }}
+      </div>
+      <h3>{{ user.username }}</h3>
+    </div>
+    
+    <div class="compatibility-indicator">
+      <div class="compatibility-bar-container">
+        <div class="compatibility-bar" style="width: {{ compatibility.overall }}%">
+          <span class="compatibility-score">{{ compatibility.overall }}%</span>
+        </div>
+      </div>
+      <h2>호환성 점수</h2>
+    </div>
+    
+    <div class="profile-card">
+      <div class="profile-avatar">
+        {{ match_user.name|first|upper }}
+      </div>
+      <h3>{{ match_user.name }}</h3>
+      <p>{{ match_user.age }}세, {{ match_user.location }}</p>
+    </div>
+  </div>
+  
+  <!-- 카테고리별 호환성 섹션 -->
+  <div class="category-section">
+    <div class="category-header">
+      <div class="category-icon">
+        <i class="fa fa-chart-bar"></i>
+      </div>
+      <h2>카테고리별 호환성</h2>
+    </div>
+    
+    <div class="category-scores">
+      {% for category, score in compatibility.categories.items() %}
+      <div class="category-score">
+        <div class="category-name">
+          <i class="fa fa-{{ get_category_icon(category) }}"></i>
+          {{ category }}
+        </div>
+        <div class="score-bar">
+          <div class="score-fill" style="width: {{ (score.average / 10) * 100 }}%; background-color: {{ get_score_color((score.average / 10) * 100) }}"></div>
+        </div>
+        <div class="score-info">
+          <span>점수: {{ "%.1f"|format(score.average) }}/10</span>
+          <span>{{ "%.1f"|format((score.average / 10) * 100) }}%</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <!-- AI 권장사항 섹션 -->
+  <div class="recommendations-section">
+    <div class="category-header">
+      <div class="category-icon">
+        <i class="fa fa-lightbulb"></i>
+      </div>
+      <h2>AI 권장사항</h2>
+    </div>
+    
+    <div class="recommendation-cards">
+      {% for rec in recommendations %}
+      <div class="recommendation-card">
+        <h3>{{ rec.title }}</h3>
+        <p>{{ rec.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <!-- 잠재적 갈등 영역 섹션 -->
+  <div class="conflicts-section">
+    <div class="category-header">
+      <div class="category-icon">
+        <i class="fa fa-exclamation-triangle"></i>
+      </div>
+      <h2>잠재적 갈등 영역</h2>
+    </div>
+    
+    {% if compatibility.potential_conflicts %}
+    <div class="conflict-cards">
+      {% for conflict in compatibility.potential_conflicts %}
+      <div class="conflict-card">
+        <div class="conflict-score">{{ conflict.score|round(1) }}%</div>
+        <h3>{{ conflict.area }}</h3>
+        <p>{{ conflict.message }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>주요 갈등 영역이 발견되지 않았습니다. 대부분의 영역에서 높은 호환성을 보입니다.</p>
+    {% endif %}
+  </div>
+  
+  <!-- 액션 버튼 -->
+  <div class="action-buttons">
+    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+      <i class="fa fa-arrow-left"></i> 대시보드로 돌아가기
+    </a>
+    <a href="{{ url_for('ai_simulation', conflict_area=compatibility.potential_conflicts[0].area if compatibility.potential_conflicts else 'general') }}" class="btn btn-primary">
+      <i class="fa fa-robot"></i> AI 중재 시뮬레이션
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // 레이더 차트 데이터 설정
+    const categories = {{ visualization.radar|tojson }};
+    const ctx = document.getElementById('radarChart').getContext('2d');
+    
+    const labels = categories.map(item => item.category);
+    const data = categories.map(item => item.score);
+    
+    const radarChart = new Chart(ctx, {
+      type: 'radar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '호환성 점수',
+          data: data,
+          backgroundColor: 'rgba(74, 111, 165, 0.2)',
+          borderColor: 'rgba(74, 111, 165, 1)',
+          pointBackgroundColor: 'rgba(74, 111, 165, 1)',
+          pointBorderColor: '#fff',
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: 'rgba(74, 111, 165, 1)'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          r: {
+            angleLines: {
+              display: true
+            },
+            suggestedMin: 0,
+            suggestedMax: 100
+          }
+        }
+      }
+    });
+    
+    // 점수 바 애니메이션
+    const scoreFills = document.querySelectorAll('.score-fill');
+    scoreFills.forEach(fill => {
+      const width = fill.style.width;
+      fill.style.width = '0%';
+      setTimeout(() => {
+        fill.style.width = width;
+      }, 100);
+    });
+  });
+  
+  // 카테고리별 아이콘 설정 함수
+  function get_category_icon(category) {
+    const icons = {
+      '재정 관리와 가치관': 'money-bill-wave',
+      '가사 분담과 집안일 스타일': 'home',
+      '의사소통과 갈등 해결 방식': 'comments',
+      '미래 계획과 목표 설정': 'road',
+      '가족 관계와 사회적 교류': 'users',
+      '자녀 양육 철학과 교육관': 'child',
+      '개인 공간과 취미 활동': 'user',
+      '스트레스 관리와 정서적 지원': 'heart'
+    };
+    
+    return icons[category] || 'star';
+  }
+  
+  // 점수에 따른 색상 설정 함수
+  function get_score_color(score) {
+    if (score >= 90) return '#28a745';  // 녹색 (매우 좋음)
+    if (score >= 75) return '#5cb85c';  // 연한 녹색 (좋음)
+    if (score >= 60) return '#ffc107';  // 노란색 (보통)
+    if (score >= 40) return '#f0ad4e';  // 주황색 (주의)
+    return '#dc3545';  // 빨간색 (매우 낮음)
+  }
+</script>
+{% endblock %}

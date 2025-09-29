@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}카테고리 우선순위 선택{% endblock %}
+
+{% block content %}
+<div class="category-priority-container" style="max-width:500px;margin:3rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(250, 218, 221, 0.2);">
+    <h2 style="text-align:center;color:#8B0000;margin-bottom:2rem;">가장 중요한 카테고리를 선택하세요</h2>
+    <form method="post">
+        <div style="margin-bottom:2rem;">
+            {% for category in categories %}
+            <div style="margin-bottom:1rem;">
+                <label style="font-size:1.1rem;color:#444444;">
+                    <input type="radio" name="priority_category" value="{{ category }}" required>
+                    {{ category }}
+                </label>
+            </div>
+            {% endfor %}
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;font-size:1.1rem;background:linear-gradient(135deg, #FADADD 0%, #E6E6FA 100%);color:#444444;">선택 완료</button>
+    </form>
+</div>
+{% endblock %} 
